@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyFlow Advanced - Personal Finance Manager</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">💰</span>
+                <span class="logo-text">MoneyFlow</span>
+            </div>
+            <div class="nav-links">
+                <a href="#" class="nav-link active" data-section="dashboard">Dashboard</a>
+                <a href="#" class="nav-link" data-section="accounts">Accounts</a>
+                <a href="#" class="nav-link" data-section="transactions">Transactions</a>
+                <a href="#" class="nav-link" data-section="investments">Investments</a>
+                <a href="#" class="nav-link" data-section="fo">F&O</a>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="section active">
+        <div class="container">
+            <h1 class="section-title">Dashboard</h1>
+            
+            <!-- Account Cards -->
+            <div class="cards-grid">
+                <div class="stat-card cash-card">
+                    <div class="card-icon">💵</div>
+                    <div class="card-content">
+                        <h3 class="card-label">Cash Balance</h3>
+                        <p class="card-value" id="cashBalance">₹0</p>
+                    </div>
+                </div>
+                <div class="stat-card bank-card">
+                    <div class="card-icon">🏦</div>
+                    <div class="card-content">
+                        <h3 class="card-label">Bank Balance</h3>
+                        <p class="card-value" id="bankBalance">₹0</p>
+                    </div>
+                </div>
+                <div class="stat-card demat-card">
+                    <div class="card-icon">📊</div>
+                    <div class="card-content">
+                        <h3 class="card-label">Demat Balance</h3>
+                        <p class="card-value" id="dematBalance">₹0</p>
+                    </div>
+                </div>
+                <div class="stat-card networth-card">
+                    <div class="card-icon">💎</div>
+                    <div class="card-content">
+                        <h3 class="card-label">Total Net Worth</h3>
+                        <p class="card-value" id="totalNetWorth">₹0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="cards-grid">
+                <div class="stat-card income-card">
+                    <div class="card-icon">📈</div>
+                    <div class="card-content">
+                        <h3 class="card-label">Monthly Income</h3>
+                        <p class="card-value" id="monthlyIncome">₹0</p>
+                    </div>
+                </div>
+                <div class="stat-card expense-card">
+                    <div class="card-icon">💸</div>
+                    <div class="card-content">
+                        <h3 class="card-label">Monthly Expense</h3>
+                        <p class="card-value" id="monthlyExpense">₹0</p>
+                    </div>
+                </div>
+                <div class="stat-card stock-card">
+                    <div class="card-icon">📉</div>
+                    <div class="card-content">
+                        <h3 class="card-label">Stock P/L</h3>
+                        <p class="card-value" id="stockPL">₹0</p>
+                    </div>
+                </div>
+                <div class="stat-card fo-card">
+                    <div class="card-icon">⚡</div>
+                    <div class="card-content">
+                        <h3 class="card-label">F&O P/L</h3>
+                        <p class="card-value" id="foPL">₹0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3 class="chart-title">Income vs Expense (Last 6 Months)</h3>
+                    <canvas id="incomeExpenseChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">Expense Breakdown</h3>
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3 class="chart-title">Investment Portfolio</h3>
+                    <canvas id="investmentChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Accounts Section -->
+    <section id="accounts" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h1 class="section-title">Manage Accounts</h1>
+                <button class="btn-primary" id="transferBtn">💸 Transfer Money</button>
+            </div>
+            <div id="accountsList" class="accounts-grid"></div>
+        </div>
+    </section>
+
+    <!-- Transactions Section -->
+    <section id="transactions" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h1 class="section-title">Transactions</h1>
+                <div class="action-buttons">
+                    <button class="btn-primary" id="addTransactionBtn">+ Add Transaction</button>
+                    <button class="btn-secondary" id="exportTransactionsBtn">📊 Export CSV</button>
+                </div>
+            </div>
+            
+            <div class="filter-bar">
+                <input type="text" id="searchTransactions" placeholder="🔍 Search transactions..." class="search-input">
+                <select id="filterType" class="filter-select">
+                    <option value="all">All Types</option>
+                    <option value="income">Income</option>
+                    <option value="expense">Expense</option>
+                    <option value="transfer">Transfer</option>
+                </select>
+                <input type="month" id="filterMonth" class="filter-select">
+            </div>
+
+            <div id="transactionsList" class="transactions-grid"></div>
+        </div>
+    </section>
+
+    <!-- Investments Section -->
+    <section id="investments" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h1 class="section-title">Stock Portfolio</h1>
+                <button class="btn-primary" id="addStockBtn">+ Add Stock</button>
+            </div>
+
+            <div class="portfolio-summary">
+                <div class="summary-card">
+                    <h3>Total Investment</h3>
+                    <p id="totalInvestment">₹0</p>
+                </div>
+                <div class="summary-card">
+                    <h3>Current Value</h3>
+                    <p id="totalCurrentValue">₹0</p>
+                </div>
+                <div class="summary-card">
+                    <h3>Total P/L</h3>
+                    <p id="totalStockPL">₹0</p>
+                </div>
+            </div>
+
+            <div id="stocksList" class="stocks-grid"></div>
+        </div>
+    </section>
+
+    <!-- F&O Section -->
+    <section id="fo" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h1 class="section-title">F&O Trades</h1>
+                <button class="btn-primary" id="addFOBtn">+ Add F&O Trade</button>
+            </div>
+
+            <div class="fo-summary">
+                <div class="summary-card">
+                    <h3>Total F&O P/L</h3>
+                    <p id="totalFOPL">₹0</p>
+                </div>
+                <div class="summary-card">
+                    <h3>Total Trades</h3>
+                    <p id="totalFOTrades">0</p>
+                </div>
+            </div>
+
+            <div id="foList" class="fo-grid"></div>
+        </div>
+    </section>
+
+    <!-- Transfer Modal -->
+    <div class="modal" id="transferModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Transfer Money</h2>
+                <button class="modal-close" onclick="closeModal('transferModal')">×</button>
+            </div>
+            <form id="transferForm">
+                <div class="form-group">
+                    <label>From Account</label>
+                    <select name="fromAccount" id="transferFromAccount" required></select>
+                </div>
+                <div class="form-group">
+                    <label>To Account</label>
+                    <select name="toAccount" id="transferToAccount" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Amount (₹)</label>
+                    <input type="number" name="amount" min="1" step="0.01" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('transferModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Transfer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Transaction Modal -->
+    <div class="modal" id="addTransactionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Transaction</h2>
+                <button class="modal-close" onclick="closeModal('addTransactionModal')">×</button>
+            </div>
+            <form id="transactionForm">
+                <div class="form-group">
+                    <label>Type</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="type" value="income" checked onchange="updateTransactionCategories()">
+                            <span class="radio-custom income">Income</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="type" value="expense" onchange="updateTransactionCategories()">
+                            <span class="radio-custom expense">Expense</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Account</label>
+                    <select name="account" id="txnAccount" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select name="category" id="txnCategory" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Amount (₹)</label>
+                    <input type="number" name="amount" min="1" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" name="date" required>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea name="notes" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('addTransactionModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Transaction</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Stock Modal -->
+    <div class="modal" id="addStockModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Stock</h2>
+                <button class="modal-close" onclick="closeModal('addStockModal')">×</button>
+            </div>
+            <form id="stockForm">
+                <div class="form-group">
+                    <label>Company Name</label>
+                    <input type="text" name="companyName" required>
+                </div>
+                <div class="form-group">
+                    <label>Symbol</label>
+                    <input type="text" name="symbol" required>
+                </div>
+                <div class="form-group">
+                    <label>Number of Shares</label>
+                    <input type="number" name="shares" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Buy Price (₹)</label>
+                    <input type="number" name="buyPrice" min="0.01" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Current Price (₹)</label>
+                    <input type="number" name="currentPrice" min="0.01" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Buy Date</label>
+                    <input type="date" name="buyDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Demat Account</label>
+                    <select name="accountId" id="stockAccountId" required></select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('addStockModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Stock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Update Stock Price Modal -->
+    <div class="modal" id="updatePriceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Update Stock Price</h2>
+                <button class="modal-close" onclick="closeModal('updatePriceModal')">×</button>
+            </div>
+            <form id="updatePriceForm">
+                <input type="hidden" id="updateStockId">
+                <div class="form-group">
+                    <label>New Current Price (₹)</label>
+                    <input type="number" name="newPrice" id="newStockPrice" min="0.01" step="0.01" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('updatePriceModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Update Price</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add F&O Trade Modal -->
+    <div class="modal" id="addFOModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add F&O Trade</h2>
+                <button class="modal-close" onclick="closeModal('addFOModal')">×</button>
+            </div>
+            <form id="foForm">
+                <div class="form-group">
+                    <label>Type</label>
+                    <select name="type" required>
+                        <option value="futures">Futures</option>
+                        <option value="options">Options</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Instrument</label>
+                    <input type="text" name="instrument" placeholder="e.g., NIFTY 22000 CE" required>
+                </div>
+                <div class="form-group">
+                    <label>Profit/Loss (₹)</label>
+                    <input type="number" name="profitLoss" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" name="date" required>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea name="notes" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('addFOModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Trade</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/utils.js"></script>
+    <script src="js/accountManager.js"></script>
+    <script src="js/transactionManager.js"></script>
+    <script src="js/stockManager.js"></script>
+    <script src="js/foManager.js"></script>
+    <script src="js/dashboardManager.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
